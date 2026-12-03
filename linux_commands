@@ -255,10 +255,40 @@ wget <address>                              # Downloads files from web to local 
 
 
 
-# Network Manager
+# Network Manager (Multi-Layer)
 
-nmcli status                                #
-                              
+cd /etc/NetworkManager/system-connections   # Configuration directory of Network Manager
+systemctl reload NetworkManager             # Reloads the entire NetworkManager service daemon and its global settings
+
+nmtui                                       # A GUI based network manager, managed by keyboard
+
+nmcli dev show                              # Displays detailed hardware, driver, IP, gateway, and DNS info for all network interfaces
+nmcli dev status                            # Shows a quick summary table of all NICs, their types, and connection states
+nmcli dev connect <device>                  # Activates a network interface and auto-applies a matching connection profile
+nmcli dev dis <device>                      # Disconnects a network interface and prevents it from auto-reconnecting until manually enabled
+
+nmcli con show                              # Lists all saved connection profiles (both active and inactive)
+nmcli con show --active                     # Lists only the connection profiles currently active on an interface
+nmcli con show <name>                       # Displays every configured property and current runtime value for a specific profile
+nmcli con reload                            # Re-reads manually edited .nmconnection files from disk into NetworkManager memory
+nmcli con up <name>                         # Activates a connection profile (also required to apply changes after 'con mod' or 'con reload')
+nmcli con down <name>                       # Deactivates an active connection profile (note: may auto-reconnect if autoconnect=yes)
+
+sudo nmcli con add \
+  con-name "<name>" \
+  type ethernet \
+  ifname "ens160" \
+  ipv4.method manual \
+  ipv4.addresses "<IP/24>" \
+  ipv4.gateway "<IP>" \
+  ipv4.dns "<IP>" \
+  connection.autoconnect yes                # Adding a connection
+
+nmcli con mod <name>                        # Modifying a connection
+nmcli con del <name>                        # Deleting a connection
+
+
+
 
 
 
