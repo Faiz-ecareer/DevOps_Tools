@@ -182,7 +182,6 @@ renice number -u username   # Changes the priority for all process owned by user
 # Service and Daemon (systemd units = .service | .device | .mount | .timer | .socket | .slice | .target) 
 
 systemctl daemon-reload				        # Updates Systemd by rescanning all unit files 
-
 systemctl list-units				        # All active units
 systemctl list-units --type=service		    # Active .service units
 systemctl list-units --type=service --all	# All loaded .service units (active or inactive) 
@@ -212,11 +211,38 @@ systemctl unmask unit				        # unlocks the unit
 
 
 
-# 
+# Networking
 
+                                |------ /etc/hostname -------|
 
+hostname                                    # Shows active kernel hostname
+hostnamectl status                          # Displays all configured hostname types along with system, OS, and hardware metadata
+hostname <name>                             # Sets a new hostname temporarily (defaults after reboot)
+hostnamectl set-hostname <name>             # Sets a new hostname persistently (changes the "/etc/hostname" file)
 
+                                 |------- /etc/hosts -------|
 
+getent hosts <name/IP>                      # Checks /etc/hosts for DNS query, falls back to DNS server if query failed
+
+                                 |-------- DNS Tools -------|
+
+host <name/IP>                              # Queries DNS servers directly
+dig <name>                                  # Queries DNS servers directly with full details
+
+                                 |------ /etc/services -----|
+
+ss -tulnp                                   # All active TCP and UDP listening ports & the programs using them (Layer 4, TCP/IP Layer 3)
+netstat -tulnp                              # Older alternative
+
+                                 |--- Networking Commands---|
+
+ip link show                                # Physical and Virtual Network interface (Layer 2, TCP/IP Layer 1)
+ip addr show / ifconfig                     # Shows full Network detail  (Layer 3, TCP/IP Layer 2)
+ip route show                               # Shows routing table 
+ping <address>                              # Sends small packet to destination and measure response
+tracepath <address>                         # Step-by-step route your data takes across the internet to reach a destination
+curl <address>                              # Data transfer from/to URL, prints on terminal
+wget <address>                              # Downloads files from web to local storage
 
 
 
