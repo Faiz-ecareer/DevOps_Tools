@@ -211,41 +211,54 @@ systemctl unmask unit				        # unlocks the unit
 
 
 
-# Networking
+# Networking (OSI Model Bottom-Up)
+                                
+                                |---- Layer 2: Data Link ----|
 
-                                |------ /etc/hostname -------|
+ip link show                                # Physical and Virtual Network interfaces & Mac addresses (TCP/IP Layer 1: Link)
+ip neigh show                               # Shows ARP table mapping local LAN IPs to MAC addresses
+sudo arp-scan --localnet                    # Scans local network to discover all active IPs, MACs & device vendors (Install arp-scan)
+                                
+                                |---- Layer 3: Network ----|
 
+ip addr show / ifconfig                     # Shows IP addresses & full network interface details (TCP/IP Layer 2: Internet)
+ip route show                               # Shows Kernel routing table & Default gateway 
+ping <address>                              # Sends ICMP packets to destination to test reachability & latency
+tracepath <address>                         # Step-by-step route (hops) your data takes across the internet to reach a destination
+
+                                |---- Layer 4: Transport -----|
+
+cat /etc/services                           # File Maps Port to services
+ss -tulnp                                   # All listening TCP and UDP ports & the programs using them (TCP/IP Layer 3: Transport)
+netstat -tulnp                              # Older alternative
+
+firewall-cmd --list-all                     # Checks active firewall rules blocking/allowing ports (RHEL)
+ufw status                                  # Checks active firewall rules blocking/allowing ports (Ubuntu) 
+
+                                |---- Layer 7: Application ---|
+
+cat /etc/hostname                           # Kernel Hostname file
 hostname                                    # Shows active kernel hostname
 hostnamectl status                          # Displays all configured hostname types along with system, OS, and hardware metadata
 hostname <name>                             # Sets a new hostname temporarily (defaults after reboot)
 hostnamectl set-hostname <name>             # Sets a new hostname persistently (changes the "/etc/hostname" file)
 
-                                 |------- /etc/hosts -------|
-
+cat /etc/hosts                              # File Maps IP to Hostnames in local system
 getent hosts <name/IP>                      # Checks /etc/hosts for DNS query, falls back to DNS server if query failed
 
-                                 |-------- DNS Tools -------|
-
+cat /etc/resolv.conf                        # DNS resolver configuration file that tells your Linux system which DNS servers (nameservers) to query
 host <name/IP>                              # Queries DNS servers directly
 dig <name>                                  # Queries DNS servers directly with full details
 
-                                 |------ /etc/services -----|
-
-ss -tulnp                                   # All active TCP and UDP listening ports & the programs using them (Layer 4, TCP/IP Layer 3)
-netstat -tulnp                              # Older alternative
-
-                                 |--- Networking Commands---|
-
-ip link show                                # Physical and Virtual Network interface (Layer 2, TCP/IP Layer 1)
-ip addr show / ifconfig                     # Shows full Network detail  (Layer 3, TCP/IP Layer 2)
-ip route show                               # Shows routing table 
-ping <address>                              # Sends small packet to destination and measure response
-tracepath <address>                         # Step-by-step route your data takes across the internet to reach a destination
 curl <address>                              # Data transfer from/to URL, prints on terminal
 wget <address>                              # Downloads files from web to local storage
 
 
 
+# Network Manager
+
+nmcli status                                #
+                              
 
 
 
