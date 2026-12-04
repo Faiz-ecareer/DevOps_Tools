@@ -2,9 +2,6 @@
 # Shell Basics
 
 uname -a              # system information
-whoami                # current user
-hostname              # name of the host machine
-
 echo $0               # current shell
 bash                  # start new bash shell
 exec bash             # Replaces current shell with a new shell
@@ -88,8 +85,11 @@ unxz <file.xz>              # uncompress using- xz
 
 # User and Group Management
 
+whoami                      # current user
+w                           # lists all loggedin user
 id                          # user's details- UID, GID, Group, Secondary Groups
 su                          # switch user
+exit                        # Logout user
 passwd                      # change user password
 useradd                     # create user
 userdel                     # removes user
@@ -123,91 +123,91 @@ umask <####>                # temporary modify default setting to subtract from 
 
 # Software Packages Management
 
-|---- dpkg/apt (Debian) ----|
+                        |---- dpkg/apt (Debian) ----|
 
-apt search <keyword>        # Searches the package database for the exact keyword 
-apt update	                # Update packages information and versions without installing
-apt list --upgradable       # Check for available updates without installing
-apt upgrade	                # Upgrade all installed packages
-apt install <package>       # Install package
-apt remove <package>        # Delete package
-apt show <package>          # Shows package details
-apt list --installed        # List installed packages
-apt list <package>          # Check package from the list
+apt search <keyword>                        # Searches the package database for the exact keyword 
+apt update	                                # Update packages information and versions without installing
+apt list --upgradable                       # Check for available updates without installing
+apt upgrade	                                # Upgrade all installed packages
+apt install <package>                       # Install package
+apt remove <package>                        # Delete package
+apt show <package>                          # Shows package details
+apt list --installed                        # List installed packages
+apt list <package>                          # Check package from the list
 
-|---- rpm/yum/dnf (Redhat) ----|
+                        |---- rpm/yum/dnf (Redhat) ----|
 
-dnf search <keyword>        # Searches the package database for the exact keyword
-dnf check-update            # Check for available updates without installing	
-dnf update	                # Update package information and install updates
-dnf install <package>       # Install package
-dnf remove <package>        # Delete package
-dnf info <package>          # Show package details
-dnf list installed          # List installed package
-dnf list <package>          # Check package from the list
+dnf search <keyword>                        # Searches the package database for the exact keyword
+dnf check-update                            # Check for available updates without installing	
+dnf update	                                # Update package information and install updates
+dnf install <package>                       # Install package
+dnf remove <package>                        # Delete package
+dnf info <package>                          # Show package details
+dnf list installed                          # List installed package
+dnf list <package>                          # Check package from the list
 
 
 
 # Process Management
 
-echo $$                     # Current shell's PID
-ps                          # Shows processes in your current terminal
-ps aux                      # See all processes running on your system
-top                         # Live view of the processes ("q" to quit, "k" to kill, "M" to sort by memory usage, "P" to sort by CPU usage)
-htop                        # User friendly interface with mouse support
-pgrep Name                  # Finds PID by process name
+echo $$                                     # Current shell's PID
+ps                                          # Shows processes in your current terminal
+ps aux                                      # See all processes running on your system
+top                                         # Live view of the processes ("q" to quit, "k" to kill, "M" to sort by memory, "P" to sort by CPU)
+htop                                        # User friendly interface with mouse support
+pgrep Name                                  # Finds PID by process name
 
-kill -l                     # Lists all kill signals
-kill -signal PID            # Kill by signal number or signal name
-kill PID                    # Asks a process to terminate                -  Signal- (15) SIGTERM
-kill -9 PID                 # Forced killing                             -  Signal- (9)  SIGKILL
-killall Name                # Terminates by Process name
-pkill Pattern               # For more precise controll, by matching pattern
+kill -l                                     # Lists all kill signals
+kill -signal PID                            # Kill by signal number or signal name
+kill PID                                    # Asks a process to terminate                -  Signal- (15) SIGTERM
+kill -9 PID                                 # Forced killing                             -  Signal- (9)  SIGKILL
+killall Name                                # Terminates by Process name
+pkill Pattern                               # For more precise controll, by matching pattern
 
-ctrl + c                    # Terminates (Interrupts Foreground Process) -  Signal- (2)  SIGINT
-ctrl + z                    # Suspend (Pauses Foreground Process),       -  Signal- (20) SIGTSTP
+ctrl + c                                    # Terminates (Interrupts Foreground Process) -  Signal- (2)  SIGINT
+ctrl + z                                    # Suspend (Pauses Foreground Process),       -  Signal- (20) SIGTSTP
 
-ps j                        # All background jobs in detail
-command &                   # Run it in background
-jobs                        # Background Process started current terminal
-fg %job number              # Bring job to foreground via job number
-bg %job number              # Take job to background via job number
+ps j                                        # All background jobs in detail
+command &                                   # Run it in background
+jobs                                        # Background Process started current terminal
+fg %job number                              # Bring job to foreground via job number
+bg %job number                              # Take job to background via job number
 
-nice -n number command      # Starts the process with a specific priority [Highest(-20) to Lowest(19)]
-renice number -p PID        # Changes the priority of a process
-renice number -u username   # Changes the priority for all process owned by username
+nice -n number command                      # Starts the process with a specific priority [Highest(-20) to Lowest(19)]
+renice number -p PID                        # Changes the priority of a process
+renice number -u username                   # Changes the priority for all process owned by username
 
 
 
 # Service and Daemon (systemd units = .service | .device | .mount | .timer | .socket | .slice | .target) 
 
-systemctl daemon-reload				        # Updates Systemd by rescanning all unit files 
-systemctl list-units				        # All active units
-systemctl list-units --type=service		    # Active .service units
-systemctl list-units --type=service --all	# All loaded .service units (active or inactive) 
-systemctl list-unit-files --type=service	# All installed unit files for .service unit (enabled/disabled) 
+systemctl daemon-reload				              # Updates Systemd by rescanning all unit files 
+systemctl list-units				                # All active units
+systemctl list-units --type=service		      # Active .service units
+systemctl list-units --type=service --all	  # All loaded .service units (active or inactive) 
+systemctl list-unit-files --type=service	  # All installed unit files for .service unit (enabled/disabled) 
 
-systemctl status unit				        # Detailed status info   
-systemctl is-active unit			        # Check if its running
-systemctl is-enabled unit			        # Check if it starts at boot
-systemctl is-failed unit			        # Check if it crashed or errored
+systemctl status unit				                # Detailed status info   
+systemctl is-active unit			              # Check if its running
+systemctl is-enabled unit			              # Check if it starts at boot
+systemctl is-failed unit			              # Check if it crashed or errored
 
-systemctl --failed --type=service		    # List all broken .service unit
-systemctl list-dependencies unit		    # Display tree of all other units that must start (before or alongside) this unit
+systemctl --failed --type=service		        # List all broken .service unit
+systemctl list-dependencies unit		        # Display tree of all other units that must start (before or alongside) this unit
 
-systemctl stop unit				            # Stop running unit immediately
-systemctl start unit				        # Start a unit immediately
-systemctl reload unit				        # Reload unit file without stoping activity (PID remains same)
-systemctl restart unit				        # Restarts unit file (PID changes)
-systemctl reload-or-restart unit	        # In case of unsurity,let system decide
+systemctl stop unit				                  # Stop running unit immediately
+systemctl start unit				                # Start a unit immediately
+systemctl reload unit				                # Reload unit file without stoping activity (PID remains same)
+systemctl restart unit				              # Restarts unit file (PID changes)
+systemctl reload-or-restart unit	          # In case of unsurity,let system decide
 
-systemctl enable unit				        # Start at boot
-systemctl enable --now unit			        # Enable and start the unit
-systemctl disable unit				        # Don't start at boot
-systemctl disable --now unit			    # Disable and stop the unit
+systemctl enable unit				                # Start at boot
+systemctl enable --now unit			            # Enable and start the unit
+systemctl disable unit				              # Don't start at boot
+systemctl disable --now unit			          # Disable and stop the unit
 
-systemctl mask unit				            # Locks the unit
-systemctl unmask unit				        # unlocks the unit
+systemctl mask unit				                  # Locks the unit
+systemctl unmask unit				                # unlocks the unit
 
 
 
@@ -253,6 +253,29 @@ dig <name>                                  # Queries DNS servers directly with 
 curl <address>                              # Data transfer from/to URL, prints on terminal
 wget <address>                              # Downloads files from web to local storage
 
+cat /etc/ssh/sshd_config                    # SSH configuration file (tweak rootlogin, PasswordAuthentication, PubkeyAuthentication)
+systemctl reload sshd                       # Restarts sshd daemon (ssh in Ubuntu)
+ssh <host>                                  # SSH into the same user on host
+ssh <user@host>                             # SSH into specific user on host
+ssh <user@host> command                     # SSH into the host machine and runs command without accessing remote shell
+ssh-keygen                                  # Generates keys for Key based authentication
+ssh-copy-id <user@host>                     # Sends public key to host machine (one time login password is required) 
+
+sftp <user@host>                            # Connects to remote machine for transfer, access and manage files
+l<command>                                  # Standard commands to run on remote system using "l" prefix  
+get <file>                                  # Downloads file to local system's current directory
+get -r <dir>                                # Downloads directory to local system's current directory
+put <file>                                  # Uploads local file to remote system's current directory
+put -r <dir>                                # Uploads local directory to remote system's current directory
+
+rsync -n /source /destination               # Dry Runs syncing
+rsync -av /source /destination              # Syncing
+rsync -avz /source /destination             # Syncing with compression
+rsync -avu /source /destination             # Stops overwrite on newer files on the destination by looking at timestamps
+rsync -av --delete /source/ /destination/   # Deletes extra files in the destination 
+rsync -av /localfile user@host:/remotefile  # Syncs local address to remote address
+rsync -av user@host:/remotefile /localfile  # Syncs remote address to local address
+
 
 
 # Network Manager (Multi-Layer)
@@ -287,6 +310,9 @@ sudo nmcli con add \
 nmcli con mod <name>                        # Modifying a connection
 nmcli con del <name>                        # Deleting a connection
 
+
+
+# Firewall
 
 
 
