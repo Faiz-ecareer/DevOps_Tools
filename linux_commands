@@ -117,7 +117,7 @@ chown -R                    # change ownership recursively
 chmod <####>                # change permissions
 chmod -R                    # change permissions recursively
 umask                       # to check default permission setting to subtract from 0777
-umask <####>                # temporary modify default setting to subtract from 0777
+umask <####>                # Temporarily modify default setting to subtract from 0777
 
 
 
@@ -126,7 +126,7 @@ umask <####>                # temporary modify default setting to subtract from 
                         |---- dpkg/apt (Debian) ----|
 
 apt search <keyword>                        # Searches the package database for the exact keyword 
-apt update                                  # Update packages information and versions without installing
+apt update                                  # Update package information and versions without installing
 apt list --upgradable                       # Check for available updates without installing
 apt upgrade                                 # Upgrade all installed packages
 apt install <package>                       # Install package
@@ -154,7 +154,7 @@ echo $$                                     # Current shell's PID
 ps                                          # Shows processes in your current terminal
 ps aux                                      # See all processes running on your system
 top                                         # Live view of the processes ("q" to quit, "k" to kill, "M" to sort by memory, "P" to sort by CPU)
-htop                                        # User friendly interface with mouse support
+htop                                        # User-friendly interface with mouse support
 pgrep Name                                  # Finds PID by process name
 
 kill -l                                     # Lists all kill signals
@@ -175,7 +175,7 @@ bg %job number                              # Take job to background via job num
 
 nice -n number command                      # Starts the process with a specific priority [Highest(-20) to Lowest(19)]
 renice number -p PID                        # Changes the priority of a process
-renice number -u username                   # Changes the priority for all process owned by username
+renice number -u username                   # Changes the priority for all processes owned by username
 
 
 
@@ -185,10 +185,10 @@ systemctl daemon-reload				              # Updates Systemd by rescanning all uni
 systemctl list-units				                # All active units
 systemctl list-units --type=service		      # Active .service units
 systemctl list-units --type=service --all	  # All loaded .service units (active or inactive) 
-systemctl list-unit-files --type=service	  # All installed unit files for .service unit (enabled/disabled) 
+systemctl list-unit-files --type=service	  # All installed unit files for .service units (enabled/disabled) 
 
 systemctl status unit				                # Detailed status info   
-systemctl is-active unit			              # Check if its running
+systemctl is-active unit			              # Check if it's running
 systemctl is-enabled unit			              # Check if it starts at boot
 systemctl is-failed unit			              # Check if it crashed or errored
 
@@ -197,9 +197,9 @@ systemctl list-dependencies unit		        # Display tree of all other units that
 
 systemctl stop unit				                  # Stop running unit immediately
 systemctl start unit				                # Start a unit immediately
-systemctl reload unit				                # Reload unit file without stoping activity (PID remains same)
+systemctl reload unit				                # Reload unit file without stopping activity (PID remains the same)
 systemctl restart unit				              # Restarts unit file (PID changes)
-systemctl reload-or-restart unit	          # In case of unsurity,let system decide
+systemctl reload-or-restart unit	          # In case of uncertainty, let the system decide
 
 systemctl enable unit				                # Start at boot
 systemctl enable --now unit			            # Enable and start the unit
@@ -207,7 +207,7 @@ systemctl disable unit				              # Don't start at boot
 systemctl disable --now unit		            # Disable and stop the unit
 
 systemctl mask unit                         # Locks the unit
-systemctl unmask unit			                  # unlocks the unit
+systemctl unmask unit			                  # Unlocks the unit
 
 
 
@@ -256,10 +256,10 @@ wget <address>                              # Downloads files from web to local 
 cat /etc/ssh/sshd_config                    # SSH configuration file (tweak rootlogin, PasswordAuthentication, PubkeyAuthentication)
 systemctl reload sshd                       # Restarts sshd daemon (ssh in Ubuntu)
 ssh <host>                                  # SSH into the same user on host
-ssh <user@host>                             # SSH into specific user on host
+ssh <user@host>                             # SSH into a specific user on host
 ssh <user@host> command                     # SSH into the host machine and runs command without accessing remote shell
-ssh-keygen                                  # Generates keys for Key based authentication
-ssh-copy-id <user@host>                     # Sends public key to host machine (one time login password is required) 
+ssh-keygen                                  # Generates keys for key-based authentication
+ssh-copy-id <user@host>                     # Sends public key to host machine (one-time login password is required) 
 
 sftp <user@host>                            # Connects to remote machine for transfer, access and manage files
 l<command>                                  # Standard commands to run on remote system using "l" prefix  
