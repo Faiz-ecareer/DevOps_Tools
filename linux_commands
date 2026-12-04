@@ -126,9 +126,9 @@ umask <####>                # temporary modify default setting to subtract from 
                         |---- dpkg/apt (Debian) ----|
 
 apt search <keyword>                        # Searches the package database for the exact keyword 
-apt update	                                # Update packages information and versions without installing
+apt update                                  # Update packages information and versions without installing
 apt list --upgradable                       # Check for available updates without installing
-apt upgrade	                                # Upgrade all installed packages
+apt upgrade                                 # Upgrade all installed packages
 apt install <package>                       # Install package
 apt remove <package>                        # Delete package
 apt show <package>                          # Shows package details
@@ -139,7 +139,7 @@ apt list <package>                          # Check package from the list
 
 dnf search <keyword>                        # Searches the package database for the exact keyword
 dnf check-update                            # Check for available updates without installing	
-dnf update	                                # Update package information and install updates
+dnf update                                  # Update package information and install updates
 dnf install <package>                       # Install package
 dnf remove <package>                        # Delete package
 dnf info <package>                          # Show package details
@@ -204,10 +204,10 @@ systemctl reload-or-restart unit	          # In case of unsurity,let system deci
 systemctl enable unit				                # Start at boot
 systemctl enable --now unit			            # Enable and start the unit
 systemctl disable unit				              # Don't start at boot
-systemctl disable --now unit			          # Disable and stop the unit
+systemctl disable --now unit		            # Disable and stop the unit
 
-systemctl mask unit				                  # Locks the unit
-systemctl unmask unit				                # unlocks the unit
+systemctl mask unit                         # Locks the unit
+systemctl unmask unit			                  # unlocks the unit
 
 
 
