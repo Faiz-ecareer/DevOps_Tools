@@ -201,13 +201,13 @@ systemctl reload unit				                # Reload unit file without stopping act
 systemctl restart unit				              # Restarts unit file (PID changes)
 systemctl reload-or-restart unit	          # In case of uncertainty, let the system decide
 
-systemctl enable unit				                # Start at boot
-systemctl enable --now unit			            # Enable and start the unit
-systemctl disable unit				              # Don't start at boot
-systemctl disable --now unit		            # Disable and stop the unit
+systemctl enable unit                       # Start at boot
+systemctl enable --now unit                 # Enable and start the unit
+systemctl disable unit                      # Don't start at boot
+systemctl disable --now unit                # Disable and stop the unit
 
 systemctl mask unit                         # Locks the unit
-systemctl unmask unit			                  # Unlocks the unit
+systemctl unmask unit                       # Unlocks the unit
 
 
 
