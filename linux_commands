@@ -232,9 +232,6 @@ cat /etc/services                           # File Maps Port to services
 ss -tulnp                                   # All listening TCP and UDP ports & the programs using them (TCP/IP Layer 3: Transport)
 netstat -tulnp                              # Older alternative
 
-firewall-cmd --list-all                     # Checks active firewall rules blocking/allowing ports (RHEL)
-ufw status                                  # Checks active firewall rules blocking/allowing ports (Ubuntu) 
-
                                 |---- Layer 7: Application ---|
 
 cat /etc/hostname                           # Kernel Hostname file
@@ -314,11 +311,43 @@ nmcli con del <name>                        # Deleting a connection
 
 # Firewall
 
+                                          |---- Ubuntu/Debian (ufw) ----|
+
+ufw status                                                        # Checks if UFW is active or inactive
+ufw status verbose                                                # Shows detailed status (default policies,logging)
+ufw status numbered                                               # Lists all rules numbered (followes priority)
+ufw enable                                                        # Starts UFW and enables it automatically at every boot
+ufw disable                                                       # Stops UFW and disables startup at boot
+
+ufw default <allow|deny|reject> <incoming|outgoing|routed>        # Sets default fallback policy 
+
+ufw allow from <ip/sub>                                           # Allows all traffic from a specific IP or subnet
+ufw allow from <ip/sub> to any port <port>                        # Allows a specific IP/subnet to access only one specific port
+ufw deny from <ip/sub>                                            # Blocks all traffic from a specific IP or subnet
+ufw delete <rule_number>                                          # Deletes the rule by number
+
+ufw app list                                                      # Lists all available application profiles recognized by name
+ufw app info <name>                                               # Shows which ports/protocols an application profile uses
+ufw allow <name>                                                  # Allows a named application profile or service (Must "ufw allow ssh" on remote before "ufw enable")
+ufw delete allow <name>                                           # Deletes the rule by name
+
+ufw allow <port/prot>                                             # Opens a custom port with protocol (e.g., 8080/tcp)
+ufw deny <port/prot>                                              # Explicitly blocks a custom port with protocol
+ufw delete allow <port/prot>                                      # Deletes the rules by port/protocol
+
+ufw allow in on <iface> to any port <port>                        # Opens a port only on a specific network interface (e.g., eth0)
+ufw delete <rule_number>                                          # Deletes the rule by number
+
+ufw reload                                                        # Reloads UFW (only needed after editing config files manually)
+ufw reset                                                         # Disables UFW and deletes all custom rules back to defaults
+
                                         |----- RHEL/Fedora (firewalld) -----|
 
 systemctl status firewalld                                        # Checks Firewall service status
 systemctl enable --now firewalld                                  # Start Firewall service and enable startup at every boot
 firewall-cmd --state                                              # Checks Firewall is running properly
+firewall-cmd --panic-on                                           # Blocks all network traffic immediately
+firewall-cmd --panic-off                                          # Turns OFF panic mode and restore normal traffic
 
 firewall-cmd --get-zones                                          # Lists all available zones on the system in one line
 firewall-cmd --get-default-zone                                   # See which Zone the network is using for default fallback
@@ -332,10 +361,6 @@ firewall-cmd --list-all --zone=<name>                             # See everythi
 firewall-cmd --add-source=<ip/sub> --permanent                    # Assigns traffic from a specific IP/subnet to the default zone
 firewall-cmd --remove-source=<ip/sub> --permanent                 # Removes that IP/subnet assignment from the default zone
 
-firewall-cmd --add-interface=<iface> --permanent                  # Binds a network card (e.g., eth0) to the default zone
-firewall-cmd --remove-interface=<iface> --permanent               # Unbinds that network card from the default zone
-firewall-cmd --change-interface=<iface> --permanent --zone=<name> # Changes the interface Zone
-
 firewall-cmd --get-services                                       # Lists every services that firewalld recognizes by name (http, https, ssh, dns, or samba)
 firewall-cmd --add-service=<name> --permanent                     # Adds a service permanently to the firewall in default zone
 firewall-cmd --remove-service=<name> --permanent                  # Removes a service permanently from the firewall in default zone
@@ -343,11 +368,13 @@ firewall-cmd --remove-service=<name> --permanent                  # Removes a se
 firewall-cmd --add-port=<port/prot> --permanent                   # Opens a custom port with protocol in default zone
 firewall-cmd --remove-port=<port/prot> --permanent                # Closes a custom port with protocol in default zone
 
+firewall-cmd --add-interface=<iface> --permanent                  # Binds a network card (e.g., eth0) to the default zone
+firewall-cmd --remove-interface=<iface> --permanent               # Unbinds that network card from the default zone
+firewall-cmd --change-interface=<iface> --permanent --zone=<name> # Changes the interface Zone
+
 firewall-cmd --reload                                             # Must reload after every edit
 firewall-cmd --runtime-to-permanent                               # Saves any temporary rules you added (without --permanent) directly to permanent
 
-
-                                          |---- Ubuntu/Debian (ufw) ----|
 
 
 
