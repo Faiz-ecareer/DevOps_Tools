@@ -314,7 +314,40 @@ nmcli con del <name>                        # Deleting a connection
 
 # Firewall
 
+                                        |----- RHEL/Fedora (firewalld) -----|
 
+systemctl status firewalld                                        # Checks Firewall service status
+systemctl enable --now firewalld                                  # Start Firewall service and enable startup at every boot
+firewall-cmd --state                                              # Checks Firewall is running properly
+
+firewall-cmd --get-zones                                          # Lists all available zones on the system in one line
+firewall-cmd --get-default-zone                                   # See which Zone the network is using for default fallback
+firewall-cmd --set-default-zone=<name>                            # Sets a Zone as default
+firewall-cmd --get-active-zones                                   # Lists all zones currently bound to at least one interface or source IP
+
+firewall-cmd --list-all-zones                                     # See everything of all the Zones (sources, network card, open services, ports)
+firewall-cmd --list-all                                           # See everything in your default Zone
+firewall-cmd --list-all --zone=<name>                             # See everything Zone specific
+
+firewall-cmd --add-source=<ip/sub> --permanent                    # Assigns traffic from a specific IP/subnet to the default zone
+firewall-cmd --remove-source=<ip/sub> --permanent                 # Removes that IP/subnet assignment from the default zone
+
+firewall-cmd --add-interface=<iface> --permanent                  # Binds a network card (e.g., eth0) to the default zone
+firewall-cmd --remove-interface=<iface> --permanent               # Unbinds that network card from the default zone
+firewall-cmd --change-interface=<iface> --permanent --zone=<name> # Changes the interface Zone
+
+firewall-cmd --get-services                                       # Lists every services that firewalld recognizes by name (http, https, ssh, dns, or samba)
+firewall-cmd --add-service=<name> --permanent                     # Adds a service permanently to the firewall in default zone
+firewall-cmd --remove-service=<name> --permanent                  # Removes a service permanently from the firewall in default zone
+
+firewall-cmd --add-port=<port/prot> --permanent                   # Opens a custom port with protocol in default zone
+firewall-cmd --remove-port=<port/prot> --permanent                # Closes a custom port with protocol in default zone
+
+firewall-cmd --reload                                             # Must reload after every edit
+firewall-cmd --runtime-to-permanent                               # Saves any temporary rules you added (without --permanent) directly to permanent
+
+
+                                          |---- Ubuntu/Debian (ufw) ----|
 
 
 
