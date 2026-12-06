@@ -372,11 +372,41 @@ firewall-cmd --add-interface=<iface> --permanent                  # Binds a netw
 firewall-cmd --remove-interface=<iface> --permanent               # Unbinds that network card from the default zone
 firewall-cmd --change-interface=<iface> --permanent --zone=<name> # Changes the interface Zone
 
+firewall-cmd --list-rich-rules                                    # Lists all active rich rules in the default zone
+firewall-cmd --remove-rich-rule='<rule_string>' --permanent       # Deletes a Rich Rule (copy exact string from --list-rich-rules)
+firewall-cmd --add-rich-rule='rule family="<ipv4|ipv6>" \
+  source address="<ip/sub>" \
+  port port="<port>" protocol="<tcp|udp>" \
+  <accept|reject|drop>' --permanent                               # Adds a Rich Rule
+
+
 firewall-cmd --reload                                             # Must reload after every edit
 firewall-cmd --runtime-to-permanent                               # Saves any temporary rules you added (without --permanent) directly to permanent
 
 
 
+# Linux Security Module (MAC- Mandatory Access Control)
+
+                                            |---- SELinux ----|
+
+system_u:object_r:httpd_sys_content_t:s0                          # SELinux label (user:role:type:level)
+
+ls -Z                                                             # SELinux label of files
+ls -Zd                                                            # SELinux label of Directory
+ps -eZ                                                            # SELinux label of processes
+sudo semanage port -l                                             # SELinux label of ports
+
+cat /etc/selinux/config                                           # Default SELinux config file
+selinux=0|1                                                       # During boot (0=OFF, 1=ON), overrides config file
+enforcing=0|1                                                     # During boot (0=Permissive, 1=Enforcing), overrides config file
+getenforce                                                        # Checks SELinux mode
+setenforce 1                                                      # Set mode to Enforcing
+setenforce 0                                                      # Set mode to Permissive
+
+
+                                  
+
+                                            |---- AppArmor ----|
 
 
 
