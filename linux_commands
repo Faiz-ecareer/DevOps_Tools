@@ -390,11 +390,10 @@ firewall-cmd --runtime-to-permanent                               # Saves any te
                                             |---- SELinux ----|
 
 system_u:object_r:httpd_sys_content_t:s0                          # SELinux label (user:role:type:level)
-
 ls -Z                                                             # SELinux label of files
 ls -Zd                                                            # SELinux label of Directory
 ps -eZ                                                            # SELinux label of processes
-sudo semanage port -l                                             # SELinux label of ports
+semanage port -l                                                  # SELinux label of ports
 
 cat /etc/selinux/config                                           # Default SELinux config file
 selinux=0|1                                                       # During boot (0=OFF, 1=ON), overrides config file
@@ -402,6 +401,30 @@ enforcing=0|1                                                     # During boot 
 getenforce                                                        # Checks SELinux mode
 setenforce 1                                                      # Set mode to Enforcing
 setenforce 0                                                      # Set mode to Permissive
+
+semanage fcontext -l                                              # system-wide rulebook of what label should be on every folder across the system
+chcon -t <label> <file>                                           # Applies type label to a specific file temporarily
+restorecon -Rv <file/dir>                                         # Restore its default context recursively
+semanage fcontext -a -t <label> 'file(/.*)?'                      # Adds permanent folder rules inside SELinux's master rulebook for itself & every file inside it
+semanage fcontext -d "file(/.*)?"                                 # Removes permanent folder rules from master rulebook (don't need to mention -t and type)
+
+semanage boolean -l                                               # List all SELinux ON/OFF switches
+getsebool <boolean_name>                                          # Check if a specific switch is ON or OFF
+setsebool <boolean_name> <on/off>                                 # Turn a switch ON/OFF temporarily
+setsebool -P <boolean_name> <on/off>                              # Turn a switch ON/OFF permanently (-P = survives reboot)
+
+semanage port -l                                                  # SELinux label of ports
+semanage port -a -t <type> -p <tcp/udp> <port>                    # Allow a service to use a custom port (e.g., -t http_port_t -p tcp 8080)
+semanage port -d -t <type> -p <tcp/udp> <port>                    # Remove a custom port rule
+semanage port -m -t <type> -p <tcp/udp> <port>                    # Modify (more efficient than removing & then adding)
+
+/var/log/audit/audit.log                                          # AVC Denial (access vector cache) is logged in this file
+/var/log/messages                                                 # Summary of AVC events logged in this file (UUID is searchable)
+ausearch -m AVC -ts recent                                        # Quick raw check of recent SELinux blocks
+
+dnf install setroubleshoot-server                                 # Install the sealert package (If not installed)
+sealert -l <UUID>                                                 # Opens the plain-English fix for just one specific block using its ID number (UUID from AVC summary report)
+sealert -a /var/log/audit/audit.log                               # Scans entire log file & gives plain-English fixes for every SELinux block it finds. 
 
 
                                   
