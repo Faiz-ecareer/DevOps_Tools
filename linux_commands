@@ -426,12 +426,22 @@ dnf install setroubleshoot-server                                 # Install the 
 sealert -l <UUID>                                                 # Opens the plain-English fix for just one specific block using its ID number (UUID from AVC summary report)
 sealert -a /var/log/audit/audit.log                               # Scans entire log file & gives plain-English fixes for every SELinux block it finds. 
 
-
-                                  
-
                                             |---- AppArmor ----|
 
+/etc/apparmor.d/                                                  # Folder holding all plain-text AppArmor profile files
+sudo apt install apparmor-utils                                   # Installs aa-complain, aa-enforce, aa-disable, aa-logprof
 
+sudo aa-status                                                    # Checks AppArmor status & lists apps in Enforce vs Complain mode
+sudo aa-complain /path/to/program                                 # Sets a specific app to Complain mode (watch-only, like Permissive)
+sudo aa-enforce /path/to/program                                  # Sets a specific app to Enforce mode (actively blocking)
+sudo aa-disable /path/to/program                                  # Completely disables AppArmor protection for that specific app
+
+sudo apparmor_parser -r /etc/apparmor.d/<profile_file>            # Reloads one edited profile immediately
+sudo systemctl reload apparmor                                    # Reloads all AppArmor profiles without rebooting
+
+sudo grep "apparmor=\"DENIED\"" /var/log/syslog                   # Checks recent AppArmor blocks in syslog
+sudo dmesg | grep -i apparmor                                     # Checks kernel messages for AppArmor blocks
+sudo aa-logprof                                                   # Interactive log reader: asks (A)llow/(D)eny & auto-updates profiles
 
 
 
