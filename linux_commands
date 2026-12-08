@@ -310,37 +310,6 @@ nmcli con del <name>                        # Deleting a connection
 
 
 # Firewall
-
-                                          |---- Ubuntu/Debian (ufw) ----|
-
-ufw status                                                        # Checks if UFW is active or inactive
-ufw status verbose                                                # Shows detailed status (default policies,logging)
-ufw status numbered                                               # Lists all rules numbered (followes priority)
-ufw enable                                                        # Starts UFW and enables it automatically at every boot
-ufw disable                                                       # Stops UFW and disables startup at boot
-
-ufw default <allow|deny|reject> <incoming|outgoing|routed>        # Sets default fallback policy 
-
-ufw allow from <ip/sub>                                           # Allows all traffic from a specific IP or subnet
-ufw allow from <ip/sub> to any port <port>                        # Allows a specific IP/subnet to access only one specific port
-ufw deny from <ip/sub>                                            # Blocks all traffic from a specific IP or subnet
-ufw delete <rule_number>                                          # Deletes the rule by number
-
-ufw app list                                                      # Lists all available application profiles recognized by name
-ufw app info <name>                                               # Shows which ports/protocols an application profile uses
-ufw allow <name>                                                  # Allows a named application profile or service (Must "ufw allow ssh" on remote before "ufw enable")
-ufw delete allow <name>                                           # Deletes the rule by name
-
-ufw allow <port/prot>                                             # Opens a custom port with protocol (e.g., 8080/tcp)
-ufw deny <port/prot>                                              # Explicitly blocks a custom port with protocol
-ufw delete allow <port/prot>                                      # Deletes the rules by port/protocol
-
-ufw allow in on <iface> to any port <port>                        # Opens a port only on a specific network interface (e.g., eth0)
-ufw delete <rule_number>                                          # Deletes the rule by number
-
-ufw reload                                                        # Reloads UFW (only needed after editing config files manually)
-ufw reset                                                         # Disables UFW and deletes all custom rules back to defaults
-
                                         |----- RHEL/Fedora (firewalld) -----|
 
 systemctl status firewalld                                        # Checks Firewall service status
@@ -382,6 +351,36 @@ firewall-cmd --add-rich-rule='rule family="<ipv4|ipv6>" \
 
 firewall-cmd --reload                                             # Must reload after every edit
 firewall-cmd --runtime-to-permanent                               # Saves any temporary rules you added (without --permanent) directly to permanent
+
+                                          |---- Ubuntu/Debian (ufw) ----|
+
+ufw status                                                        # Checks if UFW is active or inactive
+ufw status verbose                                                # Shows detailed status (default policies,logging)
+ufw status numbered                                               # Lists all rules numbered (followes priority)
+ufw enable                                                        # Starts UFW and enables it automatically at every boot
+ufw disable                                                       # Stops UFW and disables startup at boot
+
+ufw default <allow|deny|reject> <incoming|outgoing|routed>        # Sets default fallback policy 
+
+ufw allow from <ip/sub>                                           # Allows all traffic from a specific IP or subnet
+ufw allow from <ip/sub> to any port <port>                        # Allows a specific IP/subnet to access only one specific port
+ufw deny from <ip/sub>                                            # Blocks all traffic from a specific IP or subnet
+ufw delete <rule_number>                                          # Deletes the rule by number
+
+ufw app list                                                      # Lists all available application profiles recognized by name
+ufw app info <name>                                               # Shows which ports/protocols an application profile uses
+ufw allow <name>                                                  # Allows a named application profile or service (Must "ufw allow ssh" on remote before "ufw enable")
+ufw delete allow <name>                                           # Deletes the rule by name
+
+ufw allow <port/prot>                                             # Opens a custom port with protocol (e.g., 8080/tcp)
+ufw deny <port/prot>                                              # Explicitly blocks a custom port with protocol
+ufw delete allow <port/prot>                                      # Deletes the rules by port/protocol
+
+ufw allow in on <iface> to any port <port>                        # Opens a port only on a specific network interface (e.g., eth0)
+ufw delete <rule_number>                                          # Deletes the rule by number
+
+ufw reload                                                        # Reloads UFW (only needed after editing config files manually)
+ufw reset                                                         # Disables UFW and deletes all custom rules back to defaults
 
 
 
@@ -429,21 +428,100 @@ sealert -a /var/log/audit/audit.log                               # Scans entire
                                             |---- AppArmor ----|
 
 /etc/apparmor.d/                                                  # Folder holding all plain-text AppArmor profile files
-sudo apt install apparmor-utils                                   # Installs aa-complain, aa-enforce, aa-disable, aa-logprof
+apt install apparmor-utils                                        # Installs aa-complain, aa-enforce, aa-disable, aa-logprof
 
-sudo aa-status                                                    # Checks AppArmor status & lists apps in Enforce vs Complain mode
-sudo aa-complain /path/to/program                                 # Sets a specific app to Complain mode (watch-only, like Permissive)
-sudo aa-enforce /path/to/program                                  # Sets a specific app to Enforce mode (actively blocking)
-sudo aa-disable /path/to/program                                  # Completely disables AppArmor protection for that specific app
+aa-status                                                         # Checks AppArmor status & lists apps in Enforce vs Complain mode
+aa-complain /path/to/program                                      # Sets a specific app to Complain mode (like Permissive)
+aa-enforce /path/to/program                                       # Sets a specific app to Enforce mode (actively blocking)
+aa-disable /path/to/program                                       # Completely disables AppArmor protection for that specific app
 
-sudo apparmor_parser -r /etc/apparmor.d/<profile_file>            # Reloads one edited profile immediately
-sudo systemctl reload apparmor                                    # Reloads all AppArmor profiles without rebooting
+apparmor_parser -r /etc/apparmor.d/<profile_file>                 # Reloads one edited profile immediately
+systemctl reload apparmor                                         # Reloads all AppArmor profiles without rebooting
 
-sudo grep "apparmor=\"DENIED\"" /var/log/syslog                   # Checks recent AppArmor blocks in syslog
-sudo dmesg | grep -i apparmor                                     # Checks kernel messages for AppArmor blocks
-sudo aa-logprof                                                   # Interactive log reader: asks (A)llow/(D)eny & auto-updates profiles
-
-
+grep "apparmor=\"DENIED\"" /var/log/syslog                        # Checks recent AppArmor blocks in syslog
+dmesg | grep -i apparmor                                          # Checks kernel messages for AppArmor blocks
+aa-logprof                                                        # Interactive log reader: asks (A)llow/(D)eny & auto-updates profiles
 
 
 
+# Storage Management (Basic)
+
+/etc/fstab                                                        # Configuration file that defines automatic mount during boot
+lsblk                                                             # Lists storage devices and partitions with their sizes, device types
+lsblk -f                                                          # Lists storage devices and partitions with their filesystem, UUID, mount points, label
+df -hT                                                            # Checks disk space usage and filesystem types for currently mounted filesystems
+sudo parted -l                                                    # Inspect partition tables (GPT/MBR) for every connected drive
+sudo parted /dev/name mklabel <gpt/msdos>                         # Creates partition table (GPT/MBR) by wiping existing layout and data on the storage device
+
+Example- MBR                                                      Example- GPT
+--------------                                                    -------------
+sudo parted /dev/name mklabel msdos                               sudo parted /dev/name mklabel gpt
+                                      |---- Manually ----|
+sudo parted /dev/name                                             sudo parted /dev/name
+mkpart                                                            mkpart
+<primary/extended/logical>                                        <name>
+<xfs/ext4>                                                        <xfs/ext4>
+2048s                                                             2048s
+1000MB                                                            1000MB
+quit                                                              quit
+                                      |---- One-Line ----|
+
+sudo parted -a opt /dev/name mkpart primary 0% 100%               sudo parted -a opt /dev/name mkpart <name> 0% 100%
+
+
+sudo udevadm settle                                               # Waits until udev finishes registering new partition/device changes
+sudo mkfs.xfs /dev/partition                                      # Creates xfs File system in the partition 
+sudo mkfs.ext4 /dev/partition                                     # Creates ext4 File system in the partition
+
+For Temporary mount: -
+------------------------
+sudo mount /dev/partition <mount_point>                           # Temporary mount (Must create or have a mount point in /mnt or /media)
+mount | grep '/dev/partition'                                     # To verify
+lsblk                                                             # Check mount point
+
+For Permanent Mount: -
+------------------------
+lsblk -f                                                          # To get the UUID of the partition
+sudo vim /etc/fstab                                               # Put an entry inside config file
+                  
+              <file system>                             <mount point>  <type>   <options>        <dump>  <pass>
+              UUID=4a9e1b2c-8d3f-4e5a-9b1c-7d8e9f0a1b2c   /mnt/backups   xfs    defaults,nofail    0       2
+
+sudo systemctl daemon-reload                                      # Reloads the full-system wide daemon 
+sudo mount -a                                                     # Reads /etc/fstab and mounts every listed filesystem that is not already mounted
+lsblk                                                             # Check mount point
+
+                                    |---- SWAP Manually ----|
+sudo parted /dev/name                                             sudo parted /dev/name
+mkpart                                                            mkpart
+<primary/extended/logical>                                        swap
+linux-swap                                                        linux-swap
+2048s                                                             2048s
+2048MB                                                            2048MB
+quit                                                              quit
+                                    |---- SWAP One-Line ----|
+
+sudo parted -a opt /dev/name mkpart primary linux-swap 0% 100%    sudo parted -a opt /dev/name mkpart swap linux-swap 0% 100%
+
+
+sudo udevadm settle                                               # Waits until udev finishes registering new partition/device changes
+sudo mkswap /dev/partition                                        # Writes the swap signature/header onto the partition and generates its UUID
+sudo swapon -a                                                    # All active and inactive swap partitions
+
+For Temporary: -
+------------------
+sudo swapon /dev/partition                                        # Activates the swap partition immediately but temporarily
+sudo swapoff /dev/partition                                       # Deactivates the swap partiotion immediately but temporarily
+swapon --show	                                                    # Displays all currently active swap partitions/files along with their sizes and usage.
+
+For Permanent: -
+-----------------
+lsblk -f                                                          # For partition UUID
+sudo vim /etc/fstab                                               # Put an entry inside config file
+
+              # <file system>                             <mount point>  <type>   <options>   <dump>  <pass>
+              UUID=4a9e1b2c-8d3f-4e5a-9b1c-7d8e9f0a1b2c     none           swap     defaults    0       0
+
+sudo systemctl daemon-reload                                      # Reloads the full-system wide daemon 
+sudo swapon -a                                                    # To activate swap entries from /etc/fstab
+swapon --show                                                     # Displays all currently active swap partitions
