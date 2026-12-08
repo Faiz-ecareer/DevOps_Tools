@@ -632,7 +632,7 @@ sudo mount -a                                                       # Tests fsta
 sudo stratis filesystem snapshot <poolname> <fsname> <snapname>     # Creates an independent snapshot of the filesystem
 sudo mount /dev/stratis/<poolname>/<snapname> <snap_mountpoint>     # Mounts snapshot just like a normal filesystem to restore files
 
-# Remove / Teardown (Reverse Order: Unmount -> Filesystem -> Pool)
+                                      |---- Remove ----|
 sudo umount <mountpoint>                                            # Detaches the mounted Stratis filesystem
 sudo vim /etc/fstab                                                 # Remove the Stratis UUID line from fstab
 sudo systemctl daemon-reload                                        # Reloads systemd
