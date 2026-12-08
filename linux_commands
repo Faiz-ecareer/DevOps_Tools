@@ -444,7 +444,9 @@ aa-logprof                                                        # Interactive 
 
 
 
-# Storage Management (Basic)
+# Disk & Storage Management (Standard Partition, SWAP, LVM, NFS)
+
+# Standard partition
 
 /etc/fstab                                                        # Configuration file that defines automatic mount during boot
 lsblk                                                             # Lists storage devices and partitions with their sizes, device types
@@ -456,6 +458,8 @@ sudo parted /dev/name mklabel <gpt/msdos>                         # Creates part
 Example- MBR                                                      Example- GPT
 --------------                                                    -------------
 sudo parted /dev/name mklabel msdos                               sudo parted /dev/name mklabel gpt
+sudo parted -a opt /dev/name mkpart primary 0% 100%               sudo parted -a opt /dev/name mkpart <name> 0% 100%
+
                                       |---- Manually ----|
 sudo parted /dev/name                                             sudo parted /dev/name
 mkpart                                                            mkpart
@@ -464,34 +468,41 @@ mkpart                                                            mkpart
 2048s                                                             2048s
 1000MB                                                            1000MB
 quit                                                              quit
-                                      |---- One-Line ----|
-
-sudo parted -a opt /dev/name mkpart primary 0% 100%               sudo parted -a opt /dev/name mkpart <name> 0% 100%
-
 
 sudo udevadm settle                                               # Waits until udev finishes registering new partition/device changes
 sudo mkfs.xfs /dev/partition                                      # Creates xfs File system in the partition 
 sudo mkfs.ext4 /dev/partition                                     # Creates ext4 File system in the partition
-
-For Temporary mount: -
-------------------------
 sudo mount /dev/partition <mount_point>                           # Temporary mount (Must create or have a mount point in /mnt or /media)
 mount | grep '/dev/partition'                                     # To verify
 lsblk                                                             # Check mount point
 
-For Permanent Mount: -
-------------------------
 lsblk -f                                                          # To get the UUID of the partition
 sudo vim /etc/fstab                                               # Put an entry inside config file
                   
-              <file system>                             <mount point>  <type>   <options>        <dump>  <pass>
-              UUID=4a9e1b2c-8d3f-4e5a-9b1c-7d8e9f0a1b2c   /mnt/backups   xfs    defaults,nofail    0       2
+  <file system>                             <mount point>  <type>   <options>        <dump>  <pass>
+  UUID=4a9e1b2c-8d3f-4e5a-9b1c-7d8e9f0a1b2c  /mnt/backups   xfs    defaults,nofail     0       2
 
 sudo systemctl daemon-reload                                      # Reloads the full-system wide daemon 
 sudo mount -a                                                     # Reads /etc/fstab and mounts every listed filesystem that is not already mounted
 lsblk                                                             # Check mount point
 
-                                    |---- SWAP Manually ----|
+                                        |---- Remove ----|
+sudo umount <mountpoint>                                          # Detaches the filesystem (must not be cd'd into it)
+sudo vim /etc/fstab                                               # Delete or comment out (#) the partition's line
+sudo systemctl daemon-reload                                      # Updates systemd so it stops expecting the mount
+sudo wipefs -a /dev/name                                          # Erases old UUID/filesystem headers so they don't ghost back
+sudo parted /dev/name rm <n>                                      # Immediately deletes partition number n from /dev/name
+sudo udevadm settle                                               # Syncs device nodes
+
+
+# SWAP Management
+
+Example- MBR                                                      Example- GPT
+--------------                                                    -------------
+sudo parted /dev/name mklabel msdos                               sudo parted /dev/name mklabel gpt
+sudo parted -a opt /dev/name mkpart primary linux-swap 0% 100%    sudo parted -a opt /dev/name mkpart swap linux-swap 0% 100%
+                                    
+                                      |---- Manually ----|
 sudo parted /dev/name                                             sudo parted /dev/name
 mkpart                                                            mkpart
 <primary/extended/logical>                                        swap
@@ -499,29 +510,75 @@ linux-swap                                                        linux-swap
 2048s                                                             2048s
 2048MB                                                            2048MB
 quit                                                              quit
-                                    |---- SWAP One-Line ----|
-
-sudo parted -a opt /dev/name mkpart primary linux-swap 0% 100%    sudo parted -a opt /dev/name mkpart swap linux-swap 0% 100%
-
 
 sudo udevadm settle                                               # Waits until udev finishes registering new partition/device changes
 sudo mkswap /dev/partition                                        # Writes the swap signature/header onto the partition and generates its UUID
-sudo swapon -a                                                    # All active and inactive swap partitions
-
-For Temporary: -
-------------------
 sudo swapon /dev/partition                                        # Activates the swap partition immediately but temporarily
 sudo swapoff /dev/partition                                       # Deactivates the swap partiotion immediately but temporarily
-swapon --show	                                                    # Displays all currently active swap partitions/files along with their sizes and usage.
+swapon --show                                                     # Displays all currently active swap partitions/files along with their sizes and usage.
 
-For Permanent: -
------------------
 lsblk -f                                                          # For partition UUID
-sudo vim /etc/fstab                                               # Put an entry inside config file
+sudo vim /etc/fstab                                               # Put an entry inside config file for persistence (Priority exists from down to up)
 
-              # <file system>                             <mount point>  <type>   <options>   <dump>  <pass>
-              UUID=4a9e1b2c-8d3f-4e5a-9b1c-7d8e9f0a1b2c     none           swap     defaults    0       0
+  <file system>                             <mount point>  <type>   <options>   <dump>  <pass>
+  UUID=4a9e1b2c-8d3f-4e5a-9b1c-7d8e9f0a1b2c     none        swap     defaults     0       0
 
 sudo systemctl daemon-reload                                      # Reloads the full-system wide daemon 
 sudo swapon -a                                                    # To activate swap entries from /etc/fstab
 swapon --show                                                     # Displays all currently active swap partitions
+
+                                      |---- Remove ----|
+sudo swapoff /dev/name                                            # Turns off active swap space
+sudo vim /etc/fstab                                               # Delete or comment out (#) the swap line
+sudo systemctl daemon-reload                                      # Updates systemd
+sudo wipefs -a /dev/name                                          # Clears the swap header/UUID
+sudo parted /dev/name rm <n>                                      # Deletes partition n from /dev/name
+sudo udevadm settle                                               # Syncs device nodes
+
+
+
+# Storage Stack (LVM- Logical Volume Manager)
+
+sudo apt update && sudo apt install -y lvm2                       # Install the package for LVM management
+
+sudo parted /dev/name mklabel <msdos/gpt>                         # Creates partition table (GPT/MBR) on the disk
+sudo parted /dev/name mkpart primary 1MiB 769MiB                  # Creates 1st partition (768 MiB)
+sudo parted /dev/name mkpart primary 770MiB 1026MiB               # Creates 2nd partition (256 MiB)
+sudo parted /dev/name set 1 lvm on                                # Tags partition 1 with the LVM type flag
+sudo parted /dev/name set 2 lvm on                                # Tags partition 2 with the LVM type flag
+sudo udevadm settle                                               # Waits until udev finishes registering new partition nodes
+
+sudo pvcreate /dev/name1 /dev/name2                               # Initializes partitions as LVM Physical Volumes (PVs)
+sudo pvdisplay / pvs                                              # Check PV (Physical Volume)
+sudo vgcreate <vgname> /dev/name1 /dev/name2                      # Pools PVs together into a single Volume Group (VG)
+sudo vgdisplay / vgs                                              # Check VG (Volume Group)
+sudo lvcreate -n <lvname> -L <size> <vgname>                      # Carves out a Logical Volume (LV) of <size> from the VG
+sudo lvdisplay / lvs                                              # Check LV (Logical Volume)
+
+sudo mkfs -t <xfs/ext4> /dev/vgname/lvname                        # Formats the Logical Volume with XFS or ext4
+sudo mkdir -p <mountpoint>                                        # Creates the target mount point directory
+sudo mount /dev/vgname/lvname <mountpoint>                        # Temporarily mounts the LV
+
+sudo vim /etc/fstab                                               # Opens fstab to add persistent boot mount entry            
+
+  <file system>      <mount point>  <type>    <options>   <dump>  <pass>
+  /dev/vgname/lvname  <mountpoint>  <xfs/ext4> defaults     0       0
+
+sudo systemctl daemon-reload                                      # Reloads systemd to recognize updated fstab
+sudo mount -a                                                     # Tests fstab syntax and mounts all listed entries
+
+                                  |---- Extend/Reduce ----|
+
+
+                                      |---- Remove ----|
+sudo umount /mnt/data                                             # Unmounts the Logical Volume
+sudo vim /etc/fstab                                               # Remove the /dev/vgname/lvname line
+sudo systemctl daemon-reload
+sudo lvremove /dev/vgname/lvname                                  # Deletes the Logical Volume (asks 'y' to confirm)
+sudo vgremove <vgname>                                            # Destroys the Volume Group pool
+sudo pvremove /dev/name1 /dev/name2                               # Wipes LVM metadata labels off the underlying partitions
+sudo parted /dev/name rm 1                                        # Deletes partition 1
+sudo parted /dev/name rm 2                                        # Deletes partition 2
+sudo udevadm settle                                               # Syncs device nodes
+
+
