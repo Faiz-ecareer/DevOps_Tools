@@ -16,7 +16,7 @@ ls                    # list files
 ls -a                 # list hidden files as well
 ll                    # long list files
 ll -a                 # long list hidden files as well
-ll -R                 # long list in alphabetical order
+ll -R                 # long list subdirectories recursively
 ll -t                 # long list in modification order (new first)
 ll -rt                # longlist in reverse modification order (old first)
 cd </path>            # enter inside a directory
@@ -96,7 +96,7 @@ userdel                     # removes user
 userdel -r                  # removes user with its home directory
 usermod                     # modify existing user
 groupadd                    # creates secondary group 
-gropdel                     # removes group
+groupdel                    # removes group
 groupmod                    # modify group
 gpasswd -a                  # adds user to secondary group
 gpasswd -d                  # removes user from secondary group
@@ -251,7 +251,7 @@ curl <address>                              # Data transfer from/to URL, prints 
 wget <address>                              # Downloads files from web to local storage
 
 cat /etc/ssh/sshd_config                    # SSH configuration file (tweak rootlogin, PasswordAuthentication, PubkeyAuthentication)
-systemctl reload sshd                       # Restarts sshd daemon (ssh in Ubuntu)
+systemctl reload sshd                       # Reloads sshd daemon (ssh in Ubuntu)
 ssh <host>                                  # SSH into the same user on host
 ssh <user@host>                             # SSH into a specific user on host
 ssh <user@host> command                     # SSH into the host machine and runs command without accessing remote shell
@@ -490,7 +490,7 @@ lsblk                                                             # Check mount 
 sudo umount <mountpoint>                                          # Detaches the filesystem (must not be cd'd into it)
 sudo vim /etc/fstab                                               # Delete or comment out (#) the partition's line
 sudo systemctl daemon-reload                                      # Updates systemd so it stops expecting the mount
-sudo wipefs -a /dev/name                                          # Erases old UUID/filesystem headers so they don't ghost back
+sudo wipefs -a /dev/part                                          # Erases old UUID/filesystem headers so they don't ghost back
 sudo parted /dev/name rm <n>                                      # Immediately deletes partition number n from /dev/name
 sudo udevadm settle                                               # Syncs device nodes
 
@@ -531,7 +531,7 @@ swapon --show                                                     # Displays all
 sudo swapoff /dev/name                                            # Turns off active swap space
 sudo vim /etc/fstab                                               # Delete or comment out (#) the swap line
 sudo systemctl daemon-reload                                      # Updates systemd
-sudo wipefs -a /dev/name                                          # Clears the swap header/UUID
+sudo wipefs -a /dev/part                                          # Clears the swap header/UUID
 sudo parted /dev/name rm <n>                                      # Deletes partition n from /dev/name
 sudo udevadm settle                                               # Syncs device nodes
 
