@@ -444,7 +444,7 @@ aa-logprof                                                        # Interactive 
 
 
 
-# Disk & Storage Management (Standard Partition, SWAP, LVM, NFS)
+# Disk & Storage Management (Standard Partition, SWAP, LVM, Stratis)
 
 # Standard partition
 
@@ -536,7 +536,6 @@ sudo parted /dev/name rm <n>                                      # Deletes part
 sudo udevadm settle                                               # Syncs device nodes
 
 
-
 # Storage Stack (LVM- Logical Volume Manager)
 
 sudo apt update && sudo apt install -y lvm2                       # Install the package for LVM management
@@ -567,11 +566,35 @@ sudo vim /etc/fstab                                               # Opens fstab 
 sudo systemctl daemon-reload                                      # Reloads systemd to recognize updated fstab
 sudo mount -a                                                     # Tests fstab syntax and mounts all listed entries
 
-                                  |---- Extend/Reduce ----|
+                                      |---- Extend ----|
+
+sudo parted /dev/name mkpart primary 1072MiB 1648MiB              # Creates 3rd partition (576 MiB) on the disk
+sudo parted /dev/name set 3 lvm on                                # Tags partition 3 with the LVM type flag
+sudo udevadm settle                                               # Waits until udev finishes registering /dev/name3
+sudo pvcreate /dev/name3                                          # Initializes partition 3 as an LVM Physical Volume (PV)
+sudo vgextend <vgname> /dev/name3                                 # Adds the new PV's space into the existing Volume Group
+sudo lvextend -L +<size> /dev/vgname/lvname                       # Step 1: Grows the LV container only
+sudo xfs_growfs <mountpoint>                                      # Step 2 (If XFS): Expands filesystem using mount point
+sudo resize2fs /dev/vgname/lvname                                 # Step 2 (If ext4): Expands filesystem using device path
+sudo lvextend -r -L +<size> /dev/vgname/lvname                    # Does both LV extend and expand filesystem 
+
+                                      |---- Reduce ----|
+
+# Online (xfs, ext4 — Remove a PV disk from VG)
+sudo pvmove /dev/name1                                            # Migrates all live data off /dev/name1 onto other PVs in the VG
+sudo vgreduce <vgname> /dev/name1                                 # Removes the now-empty /dev/name1 from the Volume Group
+sudo pvremove /dev/name1                                          # Wipes LVM label from /dev/name1 (ready to unplug/delete)
+
+# Offline (ext4 only — Shrink an LV size; XFS cannot be shrunk)
+sudo umount /dev/vgname/lvname                                    # Must unmount first (ext4 cannot shrink while mounted)
+sudo e2fsck -f /dev/vgname/lvname                                 # Force filesystem check (mandatory before shrinking)
+sudo lvreduce -r -L -<size> /dev/vgname/lvname                    # Shrinks filesystem (-r) AND LV safely by -<size>
+sudo mount -a                                                     # Remounts the volume via /etc/fstab
+df -hT /dev/vgname/lvname                                         # Confirms the reduced filesystem size
 
 
                                       |---- Remove ----|
-sudo umount /mnt/data                                             # Unmounts the Logical Volume
+sudo umount <mountpoint>                                          # Unmounts the Logical Volume
 sudo vim /etc/fstab                                               # Remove the /dev/vgname/lvname line
 sudo systemctl daemon-reload
 sudo lvremove /dev/vgname/lvname                                  # Deletes the Logical Volume (asks 'y' to confirm)
@@ -580,5 +603,40 @@ sudo pvremove /dev/name1 /dev/name2                               # Wipes LVM me
 sudo parted /dev/name rm 1                                        # Deletes partition 1
 sudo parted /dev/name rm 2                                        # Deletes partition 2
 sudo udevadm settle                                               # Syncs device nodes
+
+
+# Storage Stack (Stratis — RHEL / Fedora)
+
+sudo dnf install -y stratisd stratis-cli                            # Installs Stratis daemon and CLI tool
+sudo systemctl enable --now stratisd                                # Starts stratisd immediately and enables at boot
+
+sudo stratis pool create <poolname> /dev/name                       # Pools raw disk /dev/name into a Stratis pool
+sudo stratis pool add-data <poolname> /dev/name2                    # Expands pool by adding another raw disk (replaces vgextend)
+sudo stratis pool list                                              # Lists pools, total physical size, and used space
+sudo stratis blockdev list <poolname>                               # Lists physical block devices belonging to the pool
+
+sudo stratis filesystem create <poolname> <fsname>                  # Creates an auto-growing XFS filesystem in the pool
+sudo stratis filesystem list                                        # Lists filesystems, sizes, UUIDs, and /dev/stratis/... paths
+
+sudo mkdir -p <mountpoint>                                          # Creates target mount point directory
+sudo mount /dev/stratis/<poolname>/<fsname> <mountpoint>            # Temporarily mounts the Stratis filesystem
+
+lsblk -f /dev/stratis/<poolname>/<fsname>                           # Grab the filesystem UUID (also shown in stratis filesystem list)
+sudo vim /etc/fstab                                                 # Add persistent boot mount entry:
+  
+  UUID=<fs-uuid>   <mountpoint>   xfs   defaults,x-systemd.requires=stratisd.service   0   0
+
+sudo systemctl daemon-reload                                        # Reloads systemd to recognize updated fstab
+sudo mount -a                                                       # Tests fstab syntax and mounts all listed entries
+
+sudo stratis filesystem snapshot <poolname> <fsname> <snapname>     # Creates an independent snapshot of the filesystem
+sudo mount /dev/stratis/<poolname>/<snapname> <snap_mountpoint>     # Mounts snapshot just like a normal filesystem to restore files
+
+# Remove / Teardown (Reverse Order: Unmount -> Filesystem -> Pool)
+sudo umount <mountpoint>                                            # Detaches the mounted Stratis filesystem
+sudo vim /etc/fstab                                                 # Remove the Stratis UUID line from fstab
+sudo systemctl daemon-reload                                        # Reloads systemd
+sudo stratis filesystem destroy <poolname> <fsname>                 # Deletes the Stratis filesystem (and any snapshots first)
+sudo stratis pool destroy <poolname>                                # Destroys the storage pool and releases the raw disks
 
 
