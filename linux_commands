@@ -640,3 +640,25 @@ sudo stratis filesystem destroy <poolname> <fsname>                 # Deletes th
 sudo stratis pool destroy <poolname>                                # Destroys the storage pool and releases the raw disks
 
 
+
+# System Logs (systemd-journald & rsyslog)
+
+                                      |---- Traditional Log Files (rsyslog) ----|
+
+cat /etc/rsyslog.conf                                               # Default configuration file for rsyslog.
+vim /etc/rsyslog.d/<name>.conf                                      # Change default like log address, Without Updating main config file, survives package update.
+  <facility>.<level>       <address.log> 
+systemctl restart rsyslog                                           # Restart rsyslog service after changes
+logger -p <user>.<level> "Testing"                                  # Sends a synthetic log message "Testing"
+cat <address.log>                                                   # Check
+
+/var/log/messages   or    /var/log/syslog                           # General system & service activity logs (RHEL / Ubuntu)
+/var/log/secure     or    /var/log/auth.log                         # Authentication, sudo, and SSH login logs (RHEL / Ubuntu)
+/var/log/maillog    or    /var/log/mail.log                         # Mail server & postfix activity logs (RHEL / Ubuntu)
+/var/log/cron                                                       # Scheduled cron job execution logs in RHEL, for Ubuntu check /var/log/syslog
+/var/log/audit/audit.log                                            # SELinux AVC denials & security audit events in RHEL, for Ubuntu AppArmor denials in /var/log/syslog (or dmesg)
+/var/log/boot.log                                                   # Service startup status messages from system boot
+/var/log/dmesg                                                      # Kernel & hardware boot ring-buffer messages (also run: dmesg -T)
+
+tail -f /var/log/syslog                                             # Monitors a plain-text log file live in real time (Ctrl+C to exit)
+
